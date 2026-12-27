@@ -1,0 +1,5 @@
+/* Only for the browser version. */
+#get-app{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 13px;border:1px solid var(--edge);border-radius:8px;color:var(--text);font-size:13px;font-weight:600;text-decoration:none}
+#get-app:hover{background:var(--hover)}#get-app svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#problems{display:none}
+@media(max-width:1180px){#get-app{font-size:0;gap:0;padding:0 9px}}

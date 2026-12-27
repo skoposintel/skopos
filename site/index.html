@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Skopos: a live globe of conflicts and geopolitics</title>
+<meta name="description" content="See who holds what, which alliances countries belong to and what is in the news, on one globe. Free, in your browser or on Windows.">
+<link rel="icon" href="app/icon-small.png">
+<style>
+@font-face{font-family:Heros;src:url(app/heros.otf);font-display:swap}
+@font-face{font-family:Heros;src:url(app/heros-bold.otf);font-weight:700;font-display:swap}
+:root{--go:#c24a05;--deep:#2b1104;--ink:#17110d;--paper:#fff;--soft:#f3f1ef}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.55 "Helvetica Neue",Heros,Helvetica,Arial,sans-serif}
+.wide{max-width:1240px;margin:auto;padding:0 32px}
+img{height:auto}
+a{color:inherit}
+h1,h2{line-height:1.05;letter-spacing:-.025em;margin:0;text-wrap:balance}
+h2{font-size:clamp(30px,4vw,46px)}
+.button{display:inline-block;padding:15px 24px;border-radius:9px;font-weight:700;text-decoration:none;background:#fff;color:var(--deep)}
+.button.line{background:none;color:#fff;box-shadow:inset 0 0 0 1.5px #fff}
+.button:hover{background:var(--deep);color:#fff;box-shadow:none}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}main :focus-visible{outline-color:var(--go)}
+#top{position:relative;overflow:hidden;background:var(--go);color:#fff;min-height:min(100vh,860px);display:grid;align-items:center}
+#top .wide{width:100%;position:relative;padding-block:72px}
+.wordmark{fill:currentColor;display:block}.wordmark .p{fill:#ff4f00}.wordmark .link{fill:none;stroke:currentColor;stroke-width:44}#top .wordmark{width:clamp(260px,34vw,470px)}#top .wordmark .p{fill:#141619}#mark{display:block;width:88px;margin-bottom:22px}
+#top p{font-size:clamp(19px,1.8vw,23px);line-height:1.42;max-width:23em;margin:22px 0 34px}
+#top .button{margin:0 10px 12px 0}
+#top small{display:block;margin-top:14px;font-size:15px}
+#top img{position:absolute;width:min(82vw,1080px);aspect-ratio:1;left:47%;top:50%;transform:translateY(-50%)}
+.show{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,8fr);gap:56px;align-items:center;padding-block:96px}
+.show+.show{padding-top:0;grid-template-columns:minmax(0,8fr) minmax(0,5fr)}.show+.show img{order:-1}
+.show p{margin:18px 0 0;max-width:34em}
+.show img{width:100%;border-radius:10px;box-shadow:0 0 0 1px #0002,0 24px 60px -24px #0007}
+#download{background:var(--deep);color:#fff}
+#download .wide{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:64px;padding-block:88px}
+#download p{max-width:32em}#download ol{margin:0;padding-left:1.3em}#download li{padding-left:8px;margin-bottom:16px}
+#download .button{background:var(--go);color:#fff;margin:14px 0 4px}#download .button:hover{background:#fff;color:var(--deep)}
+#download small{display:block;font-size:15px;color:#e9d9cf}
+footer{background:var(--soft);font-size:15px}footer .wide{padding-block:48px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px}footer b{display:block;margin-bottom:6px}footer p{margin:0}
+@media(max-width:860px){
+  .wide{padding-inline:20px}#top{align-items:start;min-height:0}#top .wide{padding-block:44px 78vw}#top img{left:12%;top:auto;bottom:-34vw;transform:none;width:105vw}
+  .show,.show+.show,#download .wide,footer .wide{grid-template-columns:minmax(0,1fr);gap:28px}.show{padding-block:60px}.show+.show img{order:0}#download .wide{padding-block:60px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+<header id="top">
+  <img src="globe.webp" alt="The Skopos globe, showing Africa, Europe and Asia with countries and conflict areas in different colors" width="1500" height="1500">
+  <div class="wide">
+    <h1><svg class="wordmark" role="img" aria-label="Skopos" viewBox="0 -88 1262 388"><path fill-rule="evenodd" d="M204 0 H64 A64 64 0 0 0 64 128 H140 A20 20 0 0 1 140 168 H4 V212 H140 A64 64 0 0 0 140 84 H64 A20 20 0 0 1 64 44 H204 ZM238 -88 H282 V84 H294 A84 84 0 0 0 378 0 H422 A128 128 0 0 1 365.75 106 A128 128 0 0 1 422 212 H378 A84 84 0 0 0 294 128 H282 V212 H238 ZM554 0 H598 A106 106 0 0 1 598 212 H554 A106 106 0 0 1 554 0 ZM554 44 A62 62 0 0 0 554 168 H598 A62 62 0 0 0 598 44 ZM878 0 H922 A106 106 0 0 1 922 212 H878 A106 106 0 0 1 878 0 ZM878 44 A62 62 0 0 0 878 168 H922 A62 62 0 0 0 922 44 ZM1262 0 H1122 A64 64 0 0 0 1122 128 H1198 A20 20 0 0 1 1198 168 H1062 V212 H1198 A64 64 0 0 0 1198 84 H1122 A20 20 0 0 1 1122 44 H1262 Z"/><path class="p" fill-rule="evenodd" d="M610 300 V106 A106 106 0 0 1 716 0 H760 A106 106 0 0 1 760 212 H716 A106 106 0 0 1 654 191.977 V300 ZM716 44 A62 62 0 0 0 716 168 H760 A62 62 0 0 0 760 44 Z"/><path class="link" d="M598 22A84 84 0 0 1 682 106M878 190A84 84 0 0 1 794 106"/></svg></h1>
+    <p>A live globe of conflicts, alliances and world news. Turn it, click a country, and see who holds what.</p>
+    <a class="button" href="app/">Open in your browser</a><a class="button line" href="#download">Get it for Windows</a>
+    <small>Free, with no account and no ads. The map is made for a computer screen.</small>
+  </div>
+</header>
+<main>
+  <section class="wide">
+    <div class="show"><div><h2>See who holds what</h2>
+      <p>Zoom in on Sudan, the Sahel, Yemen or Myanmar to see which side controls which ground. Each area has its own key, which says how exact the outline is. The front line in Ukraine isn’t shown yet.</p></div>
+      <img src="sudan.webp" alt="Skopos zoomed in on Sudan, showing the areas held by the army and by the Rapid Support Forces" width="1920" height="1200" loading="lazy"></div>
+    <div class="show"><img src="nato.webp" alt="NATO members lit up in blue on the Skopos globe" width="1920" height="1200" loading="lazy">
+      <div><h2>Light up any alliance</h2>
+      <p>NATO, BRICS, the Alliance of Sahel States and many more. You can also show military bases, search 235,000 towns, and read headlines labeled by who owns the outlet. It all comes in 24 languages.</p></div></div>
+  </section>
+  <section id="download"><div class="wide">
+    <div><img id="mark" src="app/icon.png" alt="" width="512" height="512"><h2>Skopos for Windows</h2>
+      <p>The Windows version checks more news sources and looks for new headlines more often.</p>
+      <a class="button" id="get" href="#download">Download the installer</a>
+      <small id="note">Version 1.0.0-beta.19, about 120 MB, for Windows 10 and 11.</small></div>
+    <ol>
+      <li>Open <b>Skopos-Setup.exe</b> once it has downloaded.</li>
+      <li>Windows may say it protected your PC, because Skopos is a small free project without a paid certificate. If you downloaded it from this page and want to go on, choose <b>More info</b>, then <b>Run anyway</b>.</li>
+      <li>Follow the steps. Skopos then appears in your Start menu.</li>
+    </ol>
+  </div></section>
+</main>
+<footer><div class="wide">
+  <p><b>Please note</b>Skopos is a personal, non-commercial project. The map and headlines can be late or wrong, so don’t rely on them for safety decisions.</p>
+  <p><b>Privacy</b>This site has no accounts or tracking. Like any website, it shows your IP address to its host, and to the map and data services it loads from. They are listed in the app under Sources, Credits and privacy.</p>
+  <p><b>Credits</b>Map data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors and <a href="https://www.naturalearthdata.com">Natural Earth</a>. Headlines belong to their publishers. The full list is in the app.</p>
+</div></footer>
+<script>
+// On GitHub Pages the address says whose project this is, so the button finds the newest installer by itself.
+const [, owner] = location.hostname.match(/^(.+)\.github\.io$/) || [], project = location.pathname.split('/')[1] || `${owner}.github.io`;
+if (owner) get.href = `https://github.com/${owner}/${project}/releases/latest/download/Skopos-Setup.exe`;
+if (!/Windows/.test(navigator.userAgent)) note.append(' You seem to be on something else, so the browser version is the one for you.');
+</script>
+</html>

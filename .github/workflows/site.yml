@@ -1,0 +1,26 @@
+# Publishes the website, and refreshes the headlines about every 15 minutes.
+name: Site
+on:
+  push: { branches: [main] }
+  schedule: [{ cron: '7,22,37,52 * * * *' }]
+  workflow_dispatch:
+permissions: { contents: read, pages: write, id-token: write }
+concurrency: { group: site, cancel-in-progress: false }
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: { name: github-pages, url: '${{ steps.done.outputs.page_url }}' }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/configure-pages@v5
+        id: pages
+      - run: npm install --no-audit --no-fund
+        working-directory: collect
+      - run: node collect/collect.js site/app/news.json "${{ steps.pages.outputs.base_url }}/app/news.json"
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: site }
+      - uses: actions/deploy-pages@v4
+        id: done
