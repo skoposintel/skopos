@@ -20,12 +20,12 @@ function postTitle(text) {
   const whole = text.slice(0, 170).match(/^.{50,}[.!?](?=\s\p{Lu})/u);
   return whole ? whole[0] : text.slice(0, 170).replace(/\s+\S*$/, '') + '…';
 }
-async function read(name, url, { general, analysis, english, foreign }) {
+async function read(name, url, { general, analysis, english, foreign, home }) {
   const feed = await parser.parseURL(url), posts = url.startsWith('https://bsky.app/');
   if (posts) for (const i of feed.items) i.title = postTitle(i.contentSnippet || i.content || '');
   const cutoff = Date.now() - (analysis ? 14 : 3) * 864e5;
   return feed.items.filter(i => i.title && i.link)
-    .map(i => tidy({ title: i.title.trim(), url: i.link, time: i.isoDate || '', summary: (i.contentSnippet || '').slice(0, 300), text: (i['content:encodedSnippet'] || i.contentSnippet || '').slice(0, 7000), ...(foreign && { foreign }) }, name))
+    .map(i => tidy({ title: i.title.trim(), url: i.link, time: i.isoDate || '', summary: (i.contentSnippet || '').slice(0, 300), text: (i['content:encodedSnippet'] || i.contentSnippet || '').slice(0, 7000), ...(foreign && { foreign }), ...(home && { home }) }, name))
     .filter(i => !blocked.test(i.source) && (!i.time || Date.parse(i.time) > cutoff) && (!english || !/[\u0400-\u04FF\u0600-\u06FF]/.test(i.title)) && (!general || worldAffairs.test(i.title + ' ' + i.summary)))
     // Google lists the best matches first, not the newest, so sort before cutting.
     .sort((a, b) => b.time.localeCompare(a.time)).slice(0, posts ? 25 : 60).map(i => analysis ? { ...i, analysis: true } : i);

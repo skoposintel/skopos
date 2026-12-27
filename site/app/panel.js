@@ -10,7 +10,7 @@ let items = [], places = [], specific = [];
 // ---- Which places a headline is about ----
 const located = new Map();
 function placesOf(item) {
-  if (!located.has(item.url)) located.set(item.url, item.spot ? [placeFor(item.spot)].filter(Boolean) : locate(item, specific, places.filter(p => p.country)).slice(0, 1));
+  if (!located.has(item.url)) located.set(item.url, 'spot' in item ? [item.spot && placeFor(item.spot)].filter(Boolean) : locate(item, specific, places.filter(p => p.country)).slice(0, 1));
   return located.get(item.url);
 }
 // The one place a story was traced to (see where.js). Towns that are not on the list yet are added to it.

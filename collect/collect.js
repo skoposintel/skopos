@@ -5,13 +5,13 @@ const fs = require('fs');
 const sources = require('./sources');
 const own = sources.feeds.filter(([name, url]) => !name.startsWith('Search:') && !url.includes('news.google.com')).map(([name, url, options]) => [name, url, { ...options, site: undefined }]);
 sources.feeds.splice(0, sources.feeds.length, ...own);
-const news = require('./news'), { first, readAll, worthReading } = require('./reader');
+const news = require('./news'), { rules, first, readAll, worthReading } = require('./reader');
 const [, , file, before] = process.argv;
 
 (async () => {
   const old = await fetch(before).then(r => r.ok ? r.json() : null).catch(() => null);
   // Stories placed on an earlier run are not looked up or read again.
-  const placed = new Map(Object.values(old?.bySource || {}).flat().filter(i => 'spot' in i && !i.later).map(i => [i.url, i.spot])), jobs = [];
+  const placed = new Map(Object.values(old?.rules === rules && old.bySource || {}).flat().filter(i => 'spot' in i && !i.later).map(i => [i.url, i.spot])), jobs = [];
   const bySource = {}, failed = [], recent = i => !i.time || Date.parse(i.time) > Date.now() - (i.analysis ? 14 : 3) * 864e5;
   await Promise.all(news.list.map(async ({ name }, i) => {
     try {
@@ -31,7 +31,7 @@ const [, , file, before] = process.argv;
   const left = new Map(jobs.map(j => [j.item.url, j.kept]));
   await readAll(jobs, (url, spot) => { if (left.has(url)) left.get(url).spot = spot; left.delete(url); }, Date.now() + 18e4);
   for (const kept of left.values()) kept.later = true;
-  fs.writeFileSync(file, JSON.stringify({ updated: new Date().toISOString(), list: news.list, bySource, failed }));
+  fs.writeFileSync(file, JSON.stringify({ rules, updated: new Date().toISOString(), list: news.list, bySource, failed }));
   console.log(`${jobs.length - left.size} stories read for their place, ${left.size} left for later`);
   console.log(`${Object.values(bySource).flat().length} headlines from ${news.list.length - failed.length} of ${news.list.length} outlets`);
   process.exit();

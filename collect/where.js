@@ -13,7 +13,7 @@ const moreSeas = [['Mediterranean Sea', 34.5, 19, 'Mediterranean'], ['Persian Gu
   ['Spratly Islands', 10, 114.3, 'Spratl(y|ys)( Islands)?'], ['Paracel Islands', 16.5, 112, 'Paracels?( Islands)?'], ['Bering Strait', 65.8, -168.9, 'Bering Strait']].map(([name, lat, lon, words]) => ({ name, at: [lon, lat], re: new RegExp('(?<!\\w)(' + words + ')(?!\\w)'), kind: 'sea', people: 0, code: '' }));
 
 // One place has many spellings: Bardhere and Baardheere, Aitaroun and Aytaroun. This keeps only what they share.
-const bones = s => plain(s).replace(article, '').replace(/ /g, '').replace(/ch/g, 'c').replace(/h/g, '').replace(/ou|oo|o/g, 'u').replace(/ee|ie|ei|ai|ay|y|e/g, 'i').replace(/[qc]/g, 'k').replace(/w/g, 'u').replace(/dj/g, 'j').replace(/(.)\1+/g, '$1');
+const bones = s => plain(s).replace(article, '').replace(/ /g, '').replace(/ch/g, 's').replace(/h/g, '').replace(/ou|oo|o/g, 'u').replace(/ee|ie|ei|ai|ay|y|e/g, 'i').replace(/[qc]/g, 'k').replace(/w/g, 'u').replace(/dj/g, 'j').replace(/(.)\1+/g, '$1');
 
 let world = null;
 const km = ([a, b], [c, d]) => { const r = Math.PI / 180, x = Math.sin((d - b) * r / 2) ** 2 + Math.cos(b * r) * Math.cos(d * r) * Math.sin((c - a) * r / 2) ** 2; return 12742 * Math.asin(Math.sqrt(x)); };
@@ -35,9 +35,14 @@ function open() {
   const areas = new Map();
   for (const [name, code, lon, lat] of provinces) { const k = plain(name.replace(/ State$/, '')), p = { name, province: '', code, at: [lon, lat], kind: 'province' }; if (!areas.has(k)) areas.set(k, []); areas.get(k).push(p); }
   const lands = Object.entries(countries).map(([name, [code, lon, lat]]) => ({ name, code, at: [lon, lat], kind: 'country', re: new RegExp('(?<![\\w-])(' + countryWords(name) + ')(?!\\w)', 'g') }));
+  // Radio Okapi and RaiNews write in French and Italian: "Nord-Kivu", "Polonia".
+  for (const [fr, en] of [['Nord-Kivu', 'North Kivu'], ['Sud-Kivu', 'South Kivu'], ['Haut-Katanga', 'Haut-Katanga'], ['Haut-Uele', 'Haut-Uele'], ['Bas-Uele', 'Bas-Uele']]) { const p = areas.get(plain(en)); if (p) areas.set(plain(fr), p); }
+  const abroadNames = ['fr', 'it'].map(l => new Intl.DisplayNames([l], { type: 'region' }));
+  for (const l of lands) l.abroad = new RegExp('(?<![\\p{L}-])(' + abroadNames.map(n => n.of(l.code)).concat(l.code === 'CD' ? ['RDC', 'RD Congo'] : l.code === 'US' ? ['USA', 'Stati Uniti', 'États-Unis'] : []).map(n => n.replace(/[^\p{L}\s'’-]/gu, '.')).join('|') + ')(?!\\p{L})', 'gu');
   const near = (at, most = 60, least = 0) => { let best = null, far = most; for (const t of towns) if (t.people >= least && Math.abs(t.at[1] - at[1]) < most / 100) { const d = km(at, t.at); if (d < far) { far = d; best = t; } } return best; };
-  const known = regionsNamed.map(p => ({ ...p, kind: seas.has(p.name) ? 'sea' : broadAreas.has(p.name) ? 'province' : 'town', people: 5e5, code: seas.has(p.name) ? '' : p.name === 'Crimea' ? 'UA' : /^(Gaza|West Bank)$/.test(p.name) ? 'PS' : p.name === 'Greenland' ? 'GL' : /^(Sange|Luvungi)$/.test(p.name) ? 'CD' : near(p.at, 150)?.code || '' })).concat(moreSeas);
-  return world = { towns, shapes, names, areas, lands, known, near, capitals: new Set() };
+  const known = regionsNamed.filter(p => p.name !== 'Bekaa Valley').map(p => ({ ...p, kind: seas.has(p.name) ? 'sea' : broadAreas.has(p.name) ? 'province' : 'town', people: 5e5, code: seas.has(p.name) ? '' : p.name === 'Crimea' ? 'UA' : /^(Gaza|West Bank)$/.test(p.name) ? 'PS' : p.name === 'Greenland' ? 'GL' : /^(Sange|Luvungi)$/.test(p.name) ? 'CD' : near(p.at, 150)?.code || '' })).concat(moreSeas, [['Southern Lebanon', 33.27, 35.42, 'LB', '([Ss]outh(ern)?) Lebanon'], ['Eastern Lebanon', 33.95, 36.1, 'LB', '([Ee]ast(ern)?) Lebanon|Bekaa|Beqaa']].map(([name, lat, lon, code, words]) => ({ name, at: [lon, lat], code, re: new RegExp('(?<![\\w-])(' + words + ')(?!\\w)'), kind: 'province', people: 0 })));
+  const states = new RegExp('(?<![\\w-])(' + provinces.filter(p => p[1] === 'US' && !/^(Georgia|Washington|New York)$/.test(p[0])).map(p => p[0]).join('|') + ')(?!\\w)');
+  return world = { states, towns, shapes, names, areas, lands, known, near, capitals: new Set() };
 }
 
 // Capitals and seats of power stand for governments as often as for places.
@@ -59,7 +64,7 @@ const placing = new RegExp(`(?:^|[\\s(“"‘'—–-])(?:(?:in|near|outside|aro
   `(?:the\\s+)?(?:(?!(?:${stops})\\b)(?:\\p{Ll}[\\p{Ll}-]*|\\p{Lu}[\\p{L}-]*(?:['’]s|s['’]))[,]?\\s+){0,4}(?:(?:North|South|East|West|Northern|Southern|Eastern|Western|Central)\\s+)?(?:(?:${sizeWords})\\s+(?:of\\s+)?)?(?:the\\s+)?$`, 'u');
 const placingAny = new RegExp(`\\b(?:${sizeWords})\\s+of\\s+$|\\b(?:town|village|city|port|settlement|suburb|camp)\\s+$|\\b(?:\\d+|\\w+)\\s?(?:km|kilomet(?:er|re)s?|miles)\\b[^.]{0,30}\\b(?:of|from)\\s+$`, 'iu');
 const placingAbroad = /(?:^|\s)(?:nella? |nei pressi di |vicino a |presso |in |ad? |su |sul(?:la)? |à |au |en |dans (?:la |le )?|près de |vers |sur )(?:(?:città|villaggio|regione|ville|village|province|cité|territoire|région) (?:di |de |du |d['’])?)?$/iu;
-const afterPlace = /^(?:['’]s)?,?\s+(?:region|oblast|province|governorate|district|state|area|county|city|town|village|airport|port|refinery|border|front|axis|sector|direction|coast|department|camp|suburb)\b/i;
+const afterPlace = /^(?:['’]s)?,?\s+(?:region|oblast|province|governorate|district|state|area|county|city|town|village|(?:international )?airport|port|refinery|border|front|axis|sector|direction|coast|department|camp|suburb)\b/i;
 const regionAfter = /^(?:['’]s)?\s+(?:region|oblast|province|governorate|state|county|department|krai|voivodeship|prefecture)\b/i;
 const badAfter = /^(?:['’]s)?\s+(?:Post|Times|Independent|University|Agreements?|Accords?|Convention|Protocol|Institute|Declaration|Treaty|Memorandum|Process|Format|Club|United|News|Journal|Tribune|Herald|Review|Initiative|Conference|Brigade|Battalion|Division|Regiment|FC|Post-Dispatch|School)\b/;
 const speaking = /^(?:['’]s\s+\w+)?\s+(?:says?|said|warns?|warned|accuses?|accused|claims?|claimed|condemns?|condemned|denies|denied|vows?|vowed|urges?|urged|insists?|rejects?|rejected|wants?|calls?|called|threatens?|threatened|announces?|announced|has|had|will|would|and)\b/;
@@ -69,9 +74,9 @@ const word = /[\p{L}][\p{L}'’\u02BC-]*/gu;
 
 const sentences = text => text.replace(/\b(Mr|Mrs|Dr|St|Gen|Col|Lt|Sgt|Gov|Sen|Rep|U\.S|U\.N|U\.K|Jan|Feb|Aug|Sept|Oct|Nov|Dec|No|al)\.\s/g, '$1\u2024 ').split(/(?<=[.!?…]["”’]?)\s+(?=["“‘]?\p{Lu})|\n+/u).map(s => s.replace(/\u2024/g, '.').trim()).filter(Boolean);
 
-function countriesIn(w, text) {
+function countriesIn(w, text, abroad) {
   const out = [];
-  for (const c of w.lands) { c.re.lastIndex = 0; const m = [...text.matchAll(c.re)].filter(x => !(c.name === 'Niger' && /^ State\b/.test(text.slice(x.index + x[0].length)))); if (m.length) out.push({ land: c, times: m.length, first: m[0].index, m }); }
+  for (const c of w.lands) { c.re.lastIndex = 0; const m = [...text.matchAll(c.re), ...(abroad ? text.matchAll(c.abroad) : [])].filter(x => !(c.name === 'Niger' && /^ State\b/.test(text.slice(x.index + x[0].length)))); if (m.length) out.push({ land: c, times: m.length, first: m[0].index, m }); }
   return out.sort((a, b) => a.first - b.first);
 }
 const coordinates = text => {
@@ -86,19 +91,25 @@ const dateline = new RegExp(`^(?:${months} \\d{1,2},? \\d{4} ?)?\\(?((?:\\p{Lu}[
 const shown = (p, extra) => ({ name: p.name, at: p.at.map(n => +n.toFixed(4)), kind: p.kind, ...(p.code && { code: p.code }), ...(p.province && p.province !== p.name && { province: p.province }), ...extra });
 
 // item: { title, summary, text, geo }. The answer: { name, at, kind, code, province }, plus sure: true when nothing more is to be gained from reading on.
-function where({ title = '', summary = '', text = '', abroad = false }) {
+function where({ title = '', summary = '', text = '', abroad = false, home = '' }) {
   const w = open(), whole = [title, summary, text].join('\n').slice(0, 9000);
   const exact = coordinates(summary) || coordinates(title) || coordinates(text.slice(0, 1500));
   if (exact) { const t = w.near(exact, 40, 500) || w.near(exact, 40); if (t) return shown({ ...t, at: exact, kind: 'exact' }, { sure: true }); }
 
-  const inTitle = countriesIn(w, title), inTop = countriesIn(w, title + '\n' + summary + '\n' + text.slice(0, 700)), inAll = countriesIn(w, whole);
+  const inTitle = countriesIn(w, title, abroad), inTop = countriesIn(w, title + '\n' + summary + '\n' + text.slice(0, 700), abroad), inAll = countriesIn(w, whole, abroad);
   const standing = new Map(inAll.map(c => [c.land.code, 0.4 + Math.min(c.times, 5) * 0.08]));
   for (const c of inTop) standing.set(c.land.code, Math.max(standing.get(c.land.code) || 0, 0.8));
   for (const c of inTitle) standing.set(c.land.code, 1);
+  // A local outlet need not say which country it means, and nobody says "Florida, United States".
+  if (home) standing.set(home, 1);
+  if (!standing.has('US') && w.states.test(title)) standing.set('US', 0.9);
   // Two wars where a story often names one side only.
   for (const [a, b] of [['RU', 'UA'], ['UA', 'RU'], ['IL', 'PS']]) if (standing.has(a) && !standing.has(b)) standing.set(b, Math.min(0.8, standing.get(a)));
   // "Strikes on Iran" and "in Sudan" say which of the countries in the headline it happened in.
   const target = inTitle.filter(c => c.m.some(m => placing.test(title.slice(0, m.index)) && !/^\w*(?:n|ese|sh|i)\b\s+\p{Ll}/u.test(m[0] === c.land.name ? '' : m[0] + title.slice(m.index + m[0].length))));
+  // "Across Ukraine" is the whole country, whatever towns the story goes on to list.
+  const wide = inTitle.find(c => c.m.some(m => /\b(?:across|throughout|all over|parts of) $/.test(title.slice(0, m.index))));
+  if (wide) return shown(wide.land, { sure: true });
   const totals = new Map(), lower = new Set((whole.match(/(?<![\p{L}'’-])\p{Ll}{3,}/gu) || []));
   const note = (p, points, why) => { const had = totals.get(p) || { best: 0, sum: 0, times: 0 }; had.best = Math.max(had.best, points); had.sum += points; had.times++; totals.set(p, had); };
   const spelled = new Map();
@@ -132,10 +143,10 @@ function where({ title = '', summary = '', text = '', abroad = false }) {
         if (/[,.;:()\n"“”]/.test(said) || (run.slice(0, -1).some(r => /['’]s$/.test(r.raw)))) continue;
         const key = plain(said), before = part.slice(0, from), after = part.slice(end);
         if (size === 1 && (never.has(key) || key.length < 3)) break;
-        if (w.lands.some(l => plain(l.name) === key) && !(regionAfter.test(after) && w.areas.has(key))) { n += size - 1; break; }
+        if (w.lands.some(l => plain(l.name) === key || (size === 1 && said.match(l.re)?.[0] === said)) && !(regionAfter.test(after) && w.areas.has(key))) { n += size - 1; break; }
         const provs = (w.areas.get(key) || w.areas.get(key.replace(article, '')) || []).filter(p => standing.has(p.code) || regionAfter.test(after));
         let hits = (w.names.get(key) || w.names.get(key.replace(article, '')) || []);
-        const partOf = /^\s+(?:town|city|village|district|settlement|suburb|port) of\b/.test(after), isRegion = provs.length && (regionAfter.test(after) || partOf || !hits.some(t => standing.has(t.code)));
+        const partOf = /^\s+(?:town|city|village|district|settlement|suburb|port) of\b/.test(after), isRegion = provs.length && (regionAfter.test(after) || partOf || !hits.some(t => standing.has(t.code) && (t.people > 1e5 || !provs.some(p => p.code === t.code || standing.get(p.code) >= standing.get(t.code)))));
         if (isRegion) { give(provs.find(p => standing.has(p.code)) || provs[0], from, end - from); n += size - 1; break; }
         const placed = placing.test(before) || placingAny.test(before) || afterPlace.test(after) || (abroad && placingAbroad.test(before));
         if (!hits.length && placed && key.length > 5) hits = [...standing.keys()].map(c => w.shapes.get(bones(said) + c)).filter(Boolean);
@@ -151,6 +162,8 @@ function where({ title = '', summary = '', text = '', abroad = false }) {
         // Two towns of the same name in one country, and nothing to tell them apart.
         const twin = !beside.length && top.some(o => o !== t && o.code === t.code && o.province !== t.province && o.people > t.people / 4 && km(o.at, t.at) > 40);
         if (twin) continue;
+        // A lone name, in a story that mentions no such country, is as likely a person: Charlotte, Paris.
+        if (!standing.has(t.code) && !placed && !seats.has(key)) break;
         const neighbour = /\p{Lu}[\p{L}'’.-]*\s$/u.test(before) && !placed, follows = /^\s+\p{Lu}\p{Ll}+/u.test(after) && !afterPlace.test(after);
         if (size === 1 && lower.has(key)) break;
         if (size === 1 && (neighbour || (follows && !placed)) && t.people < 1.5e6) break;

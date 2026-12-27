@@ -51,11 +51,11 @@ async function page(url) {
 
 // Is there anything to gain from the page itself? Google News links don't lead straight to the story, and posts are already whole.
 const worthReading = (item, spot) => !spot?.sure && !item.analysis && /^https?:\/\//.test(item.url) && !/^https?:\/\/(news\.google\.com|bsky\.app)\//.test(item.url) && (item.text || '').length < 1500 && (!item.time || Date.parse(item.time) > Date.now() - 2 * 864e5);
-const first = item => where({ title: item.title, summary: item.summary, text: item.text, abroad: item.foreign });
+const first = item => where({ title: item.title, summary: item.summary, text: item.text, abroad: item.foreign, home: item.home });
 async function second(item, spot) {
   const text = await page(item.url).catch(() => '');
   if (!text) return spot;
-  const found = where({ title: item.title, summary: item.summary, text, abroad: item.foreign });
+  const found = where({ title: item.title, summary: item.summary, text, abroad: item.foreign, home: item.home });
   return rank(found) >= rank(spot) ? found : spot;
 }
 // Newest first, several sites at once but one page at a time from each. "done" gets each answer as it comes.
@@ -72,4 +72,5 @@ async function readAll(jobs, done, until = Infinity) {
     }
   }));
 }
-module.exports = { first, readAll, worthReading, rank, textOf, parseRules, allowed };
+// Raise this when the rules in where.js change, so that stories already placed are placed again.
+module.exports = { rules: 2, first, readAll, worthReading, rank, textOf, parseRules, allowed };

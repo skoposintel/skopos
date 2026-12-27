@@ -30,7 +30,7 @@
           ["The New Arab", "https://www.newarab.com/rss", { general: true, site: "newarab.com" }],
           ["Al-Monitor", "https://www.al-monitor.com/rss", { general: true, site: "al-monitor.com" }],
           ["AllAfrica", "https://allafrica.com/tools/headlines/rdf/conflict/headlines.rdf", { site: "allafrica.com" }],
-          ["Radio Okapi", "https://www.radiookapi.net/feed", { site: "radiookapi.net", foreign: true }],
+          ["Radio Okapi", "https://www.radiookapi.net/feed", { site: "radiookapi.net", foreign: true, home: "CD" }],
           ["The Irrawaddy", "https://www.irrawaddy.com/feed", { site: "irrawaddy.com" }],
           ["South China Morning Post", "https://www.scmp.com/rss/91/feed", { site: "scmp.com" }],
           ["Japan Times", "https://www.japantimes.co.jp/feed/", { general: true, site: "japantimes.co.jp" }],
